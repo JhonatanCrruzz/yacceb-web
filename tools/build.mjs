@@ -21,6 +21,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const ico = (id, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const wa = text => `https://wa.me/${Y.phone.replace('+', '')}?text=${encodeURIComponent(text)}`;
 const townsShort = 'Villena, Elda, Alicante y Elche';
+const townsSpan = `de ${Y.towns[0]} a ${Y.towns[Y.towns.length - 1]}`; // del primer pueblo al último
 const full = s => s.longName || s.name;
 
 function write(rel, html) {
@@ -204,7 +205,7 @@ for (const s of S) {
   <div class="wrap">
     <div>
       <a class="crumb" href="${B}#servicios">← Todos los servicios</a>
-      <h1>${full(s)} <em>en ${townsShort}.</em></h1>
+      <h1>${full(s)} <em>${townsSpan}.</em></h1>
       <p class="lede">${s.intro}</p>
       <div class="hero-cta">
         <a class="btn btn-lime" href="${wa(`Hola YACCEB, necesito presupuesto de ${s.name.toLowerCase()}.`)}" target="_blank" rel="noopener">${ico('wa')}Pedir presupuesto</a>
