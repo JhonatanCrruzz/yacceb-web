@@ -3,7 +3,7 @@
   const Y = window.YACCEB, H = window.YaccebHouse;
   const SERVICES = Y.services;
   const byId = id => SERVICES.find(s => s.id === id);
-  const url = s => `/${s.slug}/`;
+  const url = s => `${Y.base}${s.slug}/`;
   const waLink = text => `https://wa.me/${Y.phone.replace('+', '')}?text=${encodeURIComponent(text)}`;
   const waService = s => waLink(`Hola YACCEB, necesito presupuesto de ${s.name.toLowerCase()}.`);
   const ico = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;

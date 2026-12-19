@@ -1,6 +1,10 @@
 /* YACCEB · datos de servicios y contacto (los usa la web y el generador tools/build.mjs) */
 (function (root) {
   root.YACCEB = {
+    // DOMINIO: déjalo vacío para publicar en https://jhonatancrruzz.github.io/yacceb-web/
+    // Cuando el DNS de Hostinger apunte a GitHub, pon 'yacceb.es' y ejecuta:  node tools/build.mjs
+    domain: '',
+    pagesUrl: 'https://jhonatancrruzz.github.io/yacceb-web',
     phone: '+34671605600',
     phoneLabel: '671 605 600',
     phoneIntl: '+34 671 605 600',
@@ -40,4 +44,5 @@
         items: ['Reparación de cámaras', 'Detección de fugas', 'Cambio de componentes', 'Reparación de frigoríficos', 'Reparación de congeladores', 'Diagnóstico de averías'] }
     ]
   };
+  root.YACCEB.base = root.YACCEB.domain ? '/' : '/yacceb-web/';
 })(typeof window !== 'undefined' ? window : globalThis);

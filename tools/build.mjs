@@ -1,15 +1,17 @@
 // Genera las páginas HTML del sitio a partir de assets/js/services.js.
 // Uso:  node tools/build.mjs     (desde la carpeta yacceb-web)
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://yacceb.es';
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(readFileSync(join(ROOT, 'assets/js/services.js'), 'utf8'), ctx);
 const Y = ctx.YACCEB;
+// Con dominio propio la web vive en la raíz; sin él, en https://usuario.github.io/yacceb-web/
+const B = Y.base;
+const SITE = Y.domain ? `https://${Y.domain}` : Y.pagesUrl;
 const S = Y.services;
 const ICONS = readFileSync(join(ROOT, 'tools/icons.svg'), 'utf8')
   .replace('</defs></svg>', '<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol></defs></svg>');
@@ -58,11 +60,11 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${B}favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css?v=${VERSION}">
+<link rel="stylesheet" href="${B}assets/css/site.css?v=${VERSION}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...jsonld })}</script>` : ''}
 </head>
 <body>
@@ -70,8 +72,8 @@ ${ICONS}
 <a class="skip" href="#main">Saltar al contenido</a>
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="YACCEB Servicios Integrales, inicio">${LOGO}<span>YACCEB<small>Servicios integrales</small></span></a>
-    <nav aria-label="Principal"><a href="/#servicios">Servicios</a><a href="/#como">Cómo trabajamos</a><a href="/#zona">Zona</a><a href="#presupuesto">Presupuesto</a></nav>
+    <a class="logo" href="${B}" aria-label="YACCEB Servicios Integrales, inicio">${LOGO}<span>YACCEB<small>Servicios integrales</small></span></a>
+    <nav aria-label="Principal"><a href="${B}#servicios">Servicios</a><a href="${B}#como">Cómo trabajamos</a><a href="${B}#zona">Zona</a><a href="#presupuesto">Presupuesto</a></nav>
     <a class="btn btn-line" href="tel:${Y.phone}">${ico('phone')}${Y.phoneLabel}</a>
     <a class="btn btn-lime" href="${wa('Hola YACCEB, quiero pedir presupuesto.')}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a>
   </div>
@@ -79,12 +81,12 @@ ${ICONS}
 <main id="main">
 ${body}
 </main>
-<footer><div class="wrap"><span>© <span data-year>2026</span> YACCEB Servicios Integrales · <a href="/privacidad/">Privacidad y aviso legal</a></span><span>${Y.towns.join(' · ')}</span></div></footer>
+<footer><div class="wrap"><span>© <span data-year>2026</span> YACCEB Servicios Integrales · <a href="${B}privacidad/">Privacidad y aviso legal</a></span><span>${Y.towns.join(' · ')}</span></div></footer>
 <a class="fab" href="${wa('Hola YACCEB, quiero pedir presupuesto.')}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">${ico('wa')}</a>
 <nav class="mbar" aria-label="Contacto rápido"><a class="call" href="tel:${Y.phone}">${ico('phone')}Llamar</a><a class="wa" href="${wa('Hola YACCEB, quiero pedir presupuesto.')}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a></nav>
-<script src="/assets/js/services.js?v=${VERSION}"></script>
-${house ? `<script src="/assets/js/house.js?v=${VERSION}"></script>` : ''}
-<script src="/assets/js/site.js?v=${VERSION}"></script>
+<script src="${B}assets/js/services.js?v=${VERSION}"></script>
+${house ? `<script src="${B}assets/js/house.js?v=${VERSION}"></script>` : ''}
+<script src="${B}assets/js/site.js?v=${VERSION}"></script>
 </body>
 </html>
 `;
@@ -108,7 +110,7 @@ const serviceGrid = (current, title = 'Siete oficios, un solo contacto.') => `
   <div class="wrap">
     <h2 class="t">${title}</h2>
     <div class="svc">
-${S.map((s, i) => `      <a href="/${s.slug}/" class="${!current && i < 2 ? 'wide' : ''}${s.id === current ? ' here' : ''}"${s.id === current ? ' aria-current="page"' : ''}><span class="ic">${ico(s.id)}</span><div><h3>${s.name}</h3><p>${s.desc}</p><span class="go">Ver servicio ${ico('arrow')}</span></div></a>`).join('\n')}
+${S.map((s, i) => `      <a href="${B}${s.slug}/" class="${!current && i < 2 ? 'wide' : ''}${s.id === current ? ' here' : ''}"${s.id === current ? ' aria-current="page"' : ''}><span class="ic">${ico(s.id)}</span><div><h3>${s.name}</h3><p>${s.desc}</p><span class="go">Ver servicio ${ico('arrow')}</span></div></a>`).join('\n')}
     </div>
   </div>
 </section>`;
@@ -151,7 +153,7 @@ const quote = (current) => `
       <div><label for="f-pob">Población</label><input id="f-pob" name="poblacion" list="pueblos" placeholder="Elda, Alicante…"><datalist id="pueblos">${Y.towns.map(t => `<option value="${t}">`).join('')}</datalist></div>
       <div class="full"><label for="f-msg">Describe el trabajo</label><textarea id="f-msg" name="mensaje" maxlength="1000" placeholder="Ej.: gotea el grifo de la cocina y hay humedad debajo del fregadero."></textarea></div>
       <div class="hp" aria-hidden="true"><label>No rellenar<input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
-      <label class="check"><input type="checkbox" name="privacidad" required> <span>He leído y acepto la <a href="/privacidad/">política de privacidad</a>.</span></label>
+      <label class="check"><input type="checkbox" name="privacidad" required> <span>He leído y acepto la <a href="${B}privacidad/">política de privacidad</a>.</span></label>
       <div class="send"><button type="submit">Enviar solicitud</button><a class="btn btn-lime" data-wa-form href="${wa('Hola YACCEB, quiero pedir presupuesto.')}" target="_blank" rel="noopener">${ico('wa')}Mejor por WhatsApp</a></div>
       <p class="status" role="status" aria-live="polite"></p>
     </form>
@@ -201,7 +203,7 @@ for (const s of S) {
 <section class="hero svc-hero">
   <div class="wrap">
     <div>
-      <a class="crumb" href="/#servicios">← Todos los servicios</a>
+      <a class="crumb" href="${B}#servicios">← Todos los servicios</a>
       <h1>${full(s)} <em>en ${townsShort}.</em></h1>
       <p class="lede">${s.intro}</p>
       <div class="hero-cta">
@@ -262,7 +264,7 @@ write('404.html', page({
 <section class="hero"><div class="wrap" style="display:block">
   <h1>Esta página <em>no existe.</em></h1>
   <p class="lede">Puede que el enlace sea antiguo. Elige un servicio o escríbenos directamente.</p>
-  <div class="hero-cta"><a class="btn btn-lime" href="/">Ir al inicio</a><a class="btn btn-line" href="${wa('Hola YACCEB, quiero pedir presupuesto.')}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a></div>
+  <div class="hero-cta"><a class="btn btn-lime" href="${B}">Ir al inicio</a><a class="btn btn-line" href="${wa('Hola YACCEB, quiero pedir presupuesto.')}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a></div>
 </div></section>
 ${serviceGrid(null, 'Nuestros servicios')}`
 }));
@@ -275,7 +277,7 @@ ${['/', ...S.map(s => `/${s.slug}/`), '/privacidad/'].map(p => `  <url><loc>${SI
 </urlset>
 `);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-write('CNAME', 'yacceb.es\n');
+if (Y.domain) write('CNAME', `${Y.domain}\n`); else if (existsSync(join(ROOT, 'CNAME'))) { unlinkSync(join(ROOT, 'CNAME')); console.log('  x CNAME eliminado (sin dominio propio todavía)'); }
 write('.nojekyll', '');
 write('favicon.svg', LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', ''));
 console.log('Listo.');

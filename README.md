@@ -34,14 +34,30 @@ node tools/build.mjs
 
 Mientras no lo hagas, el formulario funciona igual pero **envía la solicitud por WhatsApp** con todos los datos ya escritos.
 
-## 2 · Publicar en GitHub Pages
+## 2 · Publicar en GitHub Pages (sin dominio propio)
 
-1. Crea un repositorio en GitHub (por ejemplo `yacceb-web`) y sube **el contenido de esta carpeta** a la rama `main`.
-2. En el repositorio: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)`**.
-3. En **Custom domain** escribe `yacceb.es` y guarda (el archivo `CNAME` ya lo incluye).
-4. Cuando GitHub termine de emitir el certificado, marca **Enforce HTTPS**.
+Ahora mismo la web está preparada para verse en **https://jhonatancrruzz.github.io/yacceb-web/** (en `assets/js/services.js`, `domain` está vacío).
 
-## 3 · Apuntar el dominio (en Hostinger, en la zona DNS de yacceb.es)
+1. En el repositorio: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)`** y guarda.
+2. Deja **Custom domain** vacío.
+3. En 1–2 minutos la web aparece en la dirección de arriba.
+
+## 3 · Más adelante: pasar a yacceb.es
+
+1. En `assets/js/services.js` cambia `domain: ''` por `domain: 'yacceb.es'`.
+2. Regenera y sube:
+
+```powershell
+node tools/build.mjs
+git add -A
+git commit -m "Usar el dominio yacceb.es"
+git push
+```
+
+3. Esto crea el archivo `CNAME`. En **Settings → Pages → Custom domain** debería aparecer `yacceb.es` (si no, escríbelo y guarda).
+4. Cambia el DNS en Hostinger (tabla de abajo) y, cuando GitHub emita el certificado, marca **Enforce HTTPS**.
+
+### DNS en Hostinger (zona DNS de yacceb.es)
 
 > ⚠️ **No borres los registros `MX` ni los `TXT` del correo** (SPF/DKIM). Si los borras, `presupuestos@yacceb.es` deja de recibir correo.
 
